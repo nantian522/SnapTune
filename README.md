@@ -234,6 +234,18 @@ setprop ro.surface_flinger.enable_frame_rate_override true
 
 ---
 
+## 反馈
+
+- **邮箱**：mc15192975561@163.com
+- **Issues**：https://github.com/nantian522/SnapTune/issues
+
+提交问题时请附上：机型、SoC 型号、Android 版本、复现步骤，以及相关日志：
+
+```
+/data/adb/modules/fps144/log.txt
+/data/adb/modules/fps144/turbo.log
+```
+
 ## License
 
 [MIT](LICENSE)
