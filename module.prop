@@ -1,0 +1,6 @@
+id=fps144
+name=SnapTune 骁龙性能面板
+version=v3.7
+versionCode=17
+author=DSH·NanTian
+description=帧率 / CPU / GPU / 温控一体化调校面板。仅限高通骁龙设备（依赖 kgsl、msm_perfmgr、SurfaceFlinger frame rate override）。

@@ -1,0 +1,13 @@
+# 构建产物
+*.zip
+
+# 从 Scene 运行时提取的组件（不入库）
+bin/binder13
+
+# 运行时生成
+log.txt
+auto_144
+
+# 系统
+.DS_Store
+Thumbs.db

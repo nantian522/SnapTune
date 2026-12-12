@@ -1,5 +1,3 @@
-# SnapTune
-骁龙性能调校面板：帧率 / CPU / GPU / 温控一体化控制，KernelSU/Magisk 模块，仅限高通设备。
 # SnapTune · 骁龙性能面板
 
 [![Platform](https://img.shields.io/badge/platform-Qualcomm%20Snapdragon-blue)]()
@@ -41,10 +39,6 @@
 - `thermal_pwrlevel` 手动设置
 
 ---
-
-## 截图
-
-> 待补充
 
 ---
 

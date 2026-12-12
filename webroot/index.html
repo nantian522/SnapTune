@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>SnapTune · 骁龙性能面板</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="hero">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <h1>SnapTune</h1>
+      <span class="badge">Snapdragon</span>
+    </div>
+    <p class="sub">帧率 · CPU · GPU · 温控 一体化调校</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="fps" onclick="switchTab('fps')">帧率</button>
+    <button class="tab" data-tab="perf" onclick="switchTab('perf')">性能</button>
+  </nav>
+
+  <!-- ═══ 帧率页 ═══ -->
+  <section id="tab-fps" class="pane active">
+    <div class="tiercard">
+      <div class="tier-label">当前刷新档位</div>
+      <div class="tier-value" id="fps-tier">—</div>
+      <div class="tier-bar"><i id="fps-bar" style="width:0%"></i></div>
+    </div>
+
+    <div class="status">
+      <div class="row"><span>覆盖开关</span><b id="s-enable">…</b></div>
+      <div class="row"><span>硬件模式</span><b id="s-mode">…</b></div>
+      <div class="row"><span>应用覆盖</span><b id="s-override">…</b></div>
+      <div class="row"><span>自动 144</span><b id="s-auto">…</b></div>
+      <div class="row"><span>Scene 组件</span><b id="s-scene">…</b></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" onclick="on144()">开启 144Hz</button>
+      <button class="ghost" onclick="off144()">回到 120Hz</button>
+      <button class="ghost" onclick="enableSwitch()">启用覆盖开关</button>
+      <button class="ghost" onclick="toggleAuto()">自动 144 开关</button>
+    </div>
+
+    <div class="fieldbox">
+      <label for="pkg">目标应用包名</label>
+      <input id="pkg" placeholder="com.netease.x19" autocomplete="off">
+      <button class="primary" onclick="applyFps()">给该应用设 144</button>
+      <button class="ghost small" onclick="listApps()">列出已装应用</button>
+    </div>
+  </section>
+
+  <!-- ═══ 性能页 ═══ -->
+  <section id="tab-perf" class="pane">
+    <div class="tiergrid">
+      <div class="tiermini">
+        <div class="tm-label">CPU 档位</div>
+        <div class="tm-value" id="p-tc">—</div>
+      </div>
+      <div class="tiermini">
+        <div class="tm-label">GPU 档位</div>
+        <div class="tm-value" id="p-tg">—</div>
+      </div>
+    </div>
+
+    <div class="fieldbox turbo" id="turbo-card">
+      <div class="turbo-head">
+        <label>火力全开</label>
+        <span class="risk-chip">极高风险</span>
+      </div>
+      <div class="status flat">
+        <div class="row"><span>状态</span><b id="tb-state">关闭</b></div>
+        <div class="row"><span>锁定目标</span><b id="tb-target">—</b></div>
+        <div class="row"><span>守护进程</span><b id="tb-daemon">—</b></div>
+        <div class="row"><span>热管理 HAL</span><b id="tb-hal">—</b></div>
+      </div>
+      <button class="turbo-btn" id="tb-btn" onclick="toggleTurbo()">开启火力全开</button>
+      <p class="hint warn-text">每 0.2s 监听 CPU/GPU，掉频立即拉回；开启时停用 mi_thermald 与 thermal HAL，并关闭 perfmgr。⚠ 仅剩芯片硬件限频兜底，可能过热关机或损伤硬件</p>
+    </div>
+
+    <div class="status">
+      <div class="row"><span>小核 0-2</span><b id="p-c0">…</b></div>
+      <div class="row"><span>中核 3-6</span><b id="p-c3">…</b></div>
+      <div class="row"><span>大核 7</span><b id="p-c7">…</b></div>
+      <div class="row"><span>GPU</span><b id="p-gpu">…</b></div>
+    </div>
+
+    <div class="actions preset-actions">
+      <button class="preset-btn" id="btn-powersave" onclick="setPreset('powersave')">省电</button>
+      <button class="preset-btn" id="btn-balance" onclick="setPreset('balance')">均衡</button>
+      <button class="preset-btn" id="btn-performance" onclick="setPreset('performance')">性能</button>
+      <button class="preset-btn" id="btn-crazy" onclick="setPreset('crazy')">极速</button>
+    </div>
+
+    <div class="fieldbox">
+      <label>手动设置 CPU（簇号 0/3/7）</label>
+      <div class="inline">
+        <input id="cpu-cluster" placeholder="簇" inputmode="numeric">
+        <input id="cpu-min" placeholder="最小 Hz" inputmode="numeric">
+        <input id="cpu-max" placeholder="最大 Hz" inputmode="numeric">
+      </div>
+      <button onclick="setCpu()">应用 CPU 频率</button>
+      <button class="ghost small" onclick="showFreqs()">查看该簇可用频率</button>
+    </div>
+
+    <div class="fieldbox">
+      <label>手动设置 GPU</label>
+      <div class="inline">
+        <input id="gpu-min" placeholder="最小 Hz" inputmode="numeric">
+        <input id="gpu-max" placeholder="最大 Hz" inputmode="numeric">
+      </div>
+      <button onclick="setGpu()">应用 GPU 频率</button>
+      <button class="ghost small" onclick="showGpuFreqs()">查看可用频率</button>
+    </div>
+
+    <div class="fieldbox thermal">
+      <label>温控总开关</label>
+      <div class="status flat">
+        <div class="row"><span>当前状态</span><b id="t-status">…</b></div>
+        <div class="row"><span>监控设备</span><b id="t-info" class="warn">…</b></div>
+      </div>
+      <button class="danger" onclick="thermalOff()">禁用全部温控</button>
+      <button class="ghost" onclick="thermalOn()">恢复温控</button>
+      <p class="hint">禁用后背光不受影响，仅解除 CPU/GPU 等降温限制。长时间高温使用有硬件损耗风险。</p>
+    </div>
+
+    <div class="fieldbox advanced">
+      <label>高级参数（谨慎操作）</label>
+      <div class="status flat">
+        <div class="row"><span>perfmgr</span><b id="a-perfmgr">…</b></div>
+        <div class="row"><span>limit_level</span><b id="a-limit">…</b></div>
+        <div class="row"><span>thermal_pwrlevel</span><b id="a-pwr">…</b></div>
+        <div class="row"><span>GPU 温度</span><b id="a-temp">…</b></div>
+      </div>
+      <div class="inline2">
+        <button class="ghost small" onclick="advPerfmgr(1)">perfmgr 开</button>
+        <button class="danger small" onclick="advPerfmgr(0)">perfmgr 关</button>
+      </div>
+      <div class="inline2">
+        <button class="ghost small" onclick="advLimit(33)">limit = 33</button>
+        <button class="danger small" onclick="advLimit(100)">limit = 100</button>
+      </div>
+      <div class="inline2">
+        <input id="adv-pwr" placeholder="pwrlevel 0-7" inputmode="numeric">
+        <button class="ghost small" onclick="advPwr()">设置档位</button>
+      </div>
+      <p class="hint warn-text">⚠ 关闭 perfmgr 会使 kgsl 失去温度更新源，高负载可能突破 85°C 且不再降频。</p>
+    </div>
+
+    <div class="fieldbox monitor">
+      <label>命令行监控</label>
+      <p class="hint">Termux 里运行：</p>
+      <code class="cmd">sh ~/mon.sh</code>
+      <p class="hint">不装 Termux 也能跑：</p>
+      <code class="cmd">su -c "sh /data/adb/modules/fps144/script/mon.sh"</code>
+      <p class="hint">参数：<b>0.5</b> 改刷新间隔 · <b>--once</b> 只输出一次 · <b>--no-color</b> 无颜色</p>
+      <div class="inline2">
+        <button class="ghost small" onclick="monSnapshot()">查看一次快照</button>
+        <button class="ghost small" onclick="monHelp()">查看参数说明</button>
+      </div>
+      <p class="hint warn-text">本插件已把用户端温控等限制关闭，剩下的 CPU 降频属于内核层面。</p>
+    </div>
+  </section>
+
+  <section class="logbox">
+    <div class="loghead">运行日志</div>
+    <pre id="log"></pre>
+  </section>
+
+  <footer class="foot">
+    <p>SnapTune · 仅限高通骁龙设备</p>
+    <p class="dim">依赖 kgsl / msm_perfmgr / SurfaceFlinger frame rate override</p>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>
